@@ -1,0 +1,97 @@
+<div class="consultas">
+  <header class="header">
+    <h1>Ventas globales BMW</h1>
+    <p class="subtitle">Consulta ventas por año, mes, región y modelo</p>
+  </header>
+
+  <section class="filters">
+    <div class="filter-row">
+      <label>
+        <span>Año</span>
+        <select [(ngModel)]="filters.year" (ngModelChange)="onFilterChange()">
+          <option [ngValue]="undefined">Todos</option>
+          @for (y of years; track y) {
+            <option [ngValue]="y">{{ y }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span>Mes</span>
+        <select [(ngModel)]="filters.month" (ngModelChange)="onFilterChange()">
+          <option [ngValue]="undefined">Todos</option>
+          @for (m of months; track m.value) {
+            <option [ngValue]="m.value">{{ m.label }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span>Región</span>
+        <select [(ngModel)]="filters.regionId" (ngModelChange)="onFilterChange()">
+          <option [ngValue]="undefined">Todas</option>
+          @for (r of regions; track r.id) {
+            <option [ngValue]="r.id">{{ r.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span>Modelo</span>
+        <select [(ngModel)]="filters.modeloId" (ngModelChange)="onFilterChange()">
+          <option [ngValue]="undefined">Todos</option>
+          @for (m of modelos; track m.id) {
+            <option [ngValue]="m.id">{{ m.nombre }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="btn-search" (click)="search()">Buscar</button>
+    </div>
+  </section>
+
+  @if (error) {
+    <div class="error-msg">{{ error }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading">Cargando…</div>
+  } @else {
+    <section class="table-wrap">
+      <p class="total-info">
+        Mostrando {{ sales.length }} de {{ totalElements }} registros
+      </p>
+      <table class="sales-table">
+        <thead>
+          <tr>
+            <th>Año</th>
+            <th>Mes</th>
+            <th>Región</th>
+            <th>Modelo</th>
+            <th class="num">Unidades</th>
+            <th class="num">Precio medio</th>
+            <th class="num">Ingresos</th>
+            <th class="num">PIB growth</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of sales; track s.id) {
+            <tr>
+              <td>{{ s.year }}</td>
+              <td>{{ s.month }}</td>
+              <td>{{ s.regionNombre }}</td>
+              <td>{{ s.modeloNombre }}</td>
+              <td class="num">{{ formatNumber(s.unitsSold) }}</td>
+              <td class="num">{{ formatCurrency(s.avgPrice) }}</td>
+              <td class="num">{{ formatCurrency(s.revenue) }}</td>
+              <td class="num">{{ s.gdpGrowth != null ? (s.gdpGrowth | number:'1.2-2') + '%' : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (totalPages > 1) {
+        <div class="pagination">
+          <button type="button" [disabled]="currentPage === 0" (click)="goToPage(currentPage - 1)">Anterior</button>
+          <span>Página {{ currentPage + 1 }} de {{ totalPages }}</span>
+          <button type="button" [disabled]="currentPage >= totalPages - 1" (click)="goToPage(currentPage + 1)">Siguiente</button>
+        </div>
+      }
+    </section>
+  }
+</div>
